@@ -62,19 +62,7 @@ static void MX_I2C1_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-uint8_t g_isAdcReady = 0;
-uint16_t g_adcValues[10] = {0};
-int _write(int file, char *ptr, int len) {
-    CDC_Transmit_FS((uint8_t*) ptr, len); return len;
-}
-long map(long x, long in_min, long in_max, long out_min, long out_max) {
-    return (x - in_min) * (out_max - out_min + 1) / (in_max - in_min + 1) + out_min;
-}
-void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc) {
-    // This function is called when ADC conversion is complete
-    // You can add your code here to handle the completed conversion
-    g_isAdcReady = 1;
-}
+
 /* USER CODE END 0 */
 
 /**
@@ -112,7 +100,8 @@ int main(void)
   MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 2 */
 
-  HAL_ADC_Start_DMA(&hadc1, (uint32_t*)g_adcValues, 10);
+  avr_main();
+  // Should never reach here
 
   /* USER CODE END 2 */
 
@@ -123,9 +112,9 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    uint16_t ADC_Value = 0;
-    uint8_t TxBuffer[] = "Hello World! From STM32 USB CDC Device To Virtual COM Port\r\n";
-    uint8_t TxBufferLen = sizeof(TxBuffer);
+    // uint16_t ADC_Value = 0;
+    // uint8_t TxBuffer[] = "Hello World! From STM32 USB CDC Device To Virtual COM Port\r\n";
+    // uint8_t TxBufferLen = sizeof(TxBuffer);
     // CDC_Transmit_FS(TxBuffer, TxBufferLen);
     // HAL_ADC_Start(&hadc1);
     // if (HAL_ADC_PollForConversion(&hadc1, 10) == HAL_OK)
@@ -134,15 +123,22 @@ int main(void)
     // }
     // HAL_ADC_Stop(&hadc1);
     // printf("ADC_Value = %d \r\n", ADC_Value);
-    if (g_isAdcReady) {
-        g_isAdcReady = 0;
-        printf("ADC Values: ");
-        for (int i = 0; i < 10; i++) {
-            printf("%d ", map(g_adcValues[i], 0, 4095, 0, 3300));
-        }
-        printf("\r\n");
-        HAL_ADC_Start_DMA(&hadc1, (uint32_t*)g_adcValues, 10);
-    }
+    // if (g_isAdcReady) {
+    //     g_isAdcReady = 0;
+    //     if (g_adcValues[10] == 0) {
+    //         g_adcValues[10] = 1; // prevent division by zero
+    //     }
+    //     uint16_t vdda = (3300 * (*VREFINT_CAL_ADDR)) / g_adcValues[10];
+    //     // uint16_t vrefint_cal = *(uint16_t*)VREFINT_CAL_ADDR;
+    //     printf("V_DDA: %d mV\r\n", vdda);
+    //     printf("ADC~~: ");
+    //     for (int i = 0; i < 10; i++) {
+    //         printf("%d ", map(g_adcValues[i], 0, 4095, 0, vdda));
+    //     }
+    //     printf("\r\n");
+    //     HAL_ADC_Start_DMA(&hadc1, (uint32_t*)g_adcValues, 11);
+    // }
+
 
 
     HAL_Delay(500);
@@ -224,7 +220,7 @@ static void MX_ADC1_Init(void)
   hadc1.Init.ExternalTrigConvEdge = ADC_EXTERNALTRIGCONVEDGE_NONE;
   hadc1.Init.ExternalTrigConv = ADC_SOFTWARE_START;
   hadc1.Init.DataAlign = ADC_DATAALIGN_RIGHT;
-  hadc1.Init.NbrOfConversion = 10;
+  hadc1.Init.NbrOfConversion = 11;
   hadc1.Init.DMAContinuousRequests = DISABLE;
   hadc1.Init.EOCSelection = ADC_EOC_SEQ_CONV;
   if (HAL_ADC_Init(&hadc1) != HAL_OK)
@@ -236,7 +232,7 @@ static void MX_ADC1_Init(void)
   */
   sConfig.Channel = ADC_CHANNEL_0;
   sConfig.Rank = 1;
-  sConfig.SamplingTime = ADC_SAMPLETIME_480CYCLES;
+  sConfig.SamplingTime = ADC_SAMPLETIME_144CYCLES;
   if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
   {
     Error_Handler();
@@ -318,6 +314,15 @@ static void MX_ADC1_Init(void)
   */
   sConfig.Channel = ADC_CHANNEL_9;
   sConfig.Rank = 10;
+  if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
+  {
+    Error_Handler();
+  }
+
+  /** Configure for the selected ADC regular channel its corresponding rank in the sequencer and its sample time.
+  */
+  sConfig.Channel = ADC_CHANNEL_VREFINT;
+  sConfig.Rank = 11;
   if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
   {
     Error_Handler();

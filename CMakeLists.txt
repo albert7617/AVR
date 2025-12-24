@@ -45,6 +45,10 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
+    AVR/src/avr_main.c
+    AVR/src/avr_serial.c
+    nr_micro_shell/src/nr_micro_shell_cmds.c
+    nr_micro_shell/src/nr_micro_shell_core.c
 )
 
 # Add include paths
