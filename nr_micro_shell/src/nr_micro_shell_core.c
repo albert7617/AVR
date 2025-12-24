@@ -38,6 +38,10 @@
 #define DLOG(...)
 #define KEY_RECORD(c)
 #define debug_log_init()
+#else
+#define KEY_RECORD(c)
+#define debug_log_init()
+#define DLOG(...) shell_printf(__VA_ARGS__); shell_printf(NEWLINE)
 #endif
 
 #define BS 0x08
@@ -75,9 +79,7 @@ void shell_printf(const char *fmt, ...)
 	buffer[len] = '\0';
 
 	p = buffer;
-	while (*p) {
-		shell_putc(*p++);
-	}
+	CDC_Transmit_FS((uint8_t*) buffer, len);
 }
 
 #ifdef NR_SHELL_HISTORY_CMD_SUPPORT
@@ -115,7 +117,7 @@ static void add_history_cmd(struct nr_micro_shell *sh)
 
 static void print_prompt(struct nr_micro_shell *sh)
 {
-	shell_printf("%s: ", NR_SHELL_PROMPT);
+	shell_printf("%s ", NR_SHELL_PROMPT);
 	sh->cursor_pos = 0;
 	sh->rcv_len = 0;
 	sh->line[0] = '\0';
@@ -379,6 +381,9 @@ void show_all_cmds(void)
 	for (i = 0; i < cmd_table_size; i++) {
 		shell_printf("%s\t%s\n", cmd_table[i].name, cmd_table[i].desc);
 	}
+	shell_printf("\r\n");
+	shell_printf("\r\n");
+	shell_printf("\r\n");
 }
 
 static int tab_key_func(struct nr_micro_shell *sh, uint8_t c)
@@ -543,9 +548,10 @@ static int unknown_key_func(struct nr_micro_shell *sh, uint8_t c)
 	return 0;
 }
 
-static key_func_t key_funcs[MAX_KEY_ID] = { normal_key_func, enter_key_func,  tab_key_func,   up_key_func,
-					    down_key_func,   left_key_func,   right_key_func, backspace_key_func,
-					    delete_key_func, unknown_key_func };
+static key_func_t key_funcs[MAX_KEY_ID] = {
+	normal_key_func, enter_key_func,  tab_key_func,	  up_key_func,
+	down_key_func,	 left_key_func,	  right_key_func, backspace_key_func,
+	delete_key_func, unknown_key_func};
 
 static int run_key_func(keycode_t x, struct nr_micro_shell *sh, char c)
 {
@@ -634,10 +640,6 @@ void shell_init(void)
 {
 	_shell_init(&_default_sh);
 
-#ifdef NR_SHELL_DEBUG
-	nr_shell_debug_log_init();
-#endif
-
 #ifdef NR_SHELL_SHOW_LOGO
 	shell_printf("                                                              \r\n");
 	shell_printf(" _   _ ____    __  __ _                  ____  _          _ _ \r\n");
@@ -648,6 +650,7 @@ void shell_init(void)
 	shell_printf("                                                              \r\n");
 	shell_printf("Welcome to the nr_micro_shell v%s! Build time %s %s\r\n", NR_SHELL_VERSION, __DATE__, __TIME__);
 #endif
+	shell_printf("Welcome to the AVR! Build time %s %s (%s-%s)\r\n", __DATE__, __TIME__, "__GIT_VER__", "is_dirty");
 	print_prompt(&_default_sh);
 }
 

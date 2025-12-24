@@ -40,7 +40,7 @@ extern "C" {
 #endif
 
 #ifndef NR_SHELL_PROMPT
-#define NR_SHELL_PROMPT "nr@dev"
+#define NR_SHELL_PROMPT ">"
 #endif
 
 #ifndef NR_SHELL_MAX_PARAM_NUM

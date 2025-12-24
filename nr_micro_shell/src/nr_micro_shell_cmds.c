@@ -29,6 +29,8 @@
 #include "stdlib.h"
 #include "string.h"
 
+#include "avr_main.h"
+
 int cmd_help(uint8_t argc, char **argv)
 {
 	show_all_cmds();
@@ -37,8 +39,8 @@ int cmd_help(uint8_t argc, char **argv)
 
 int cmd_clear(uint8_t argc, char **argv)
 {
-	printf("\033[2J");
-	printf("\033[0;0H");
+	shell_printf("\033[2J");
+	shell_printf("\033[0;0H");
 	return 0;
 }
 
@@ -51,8 +53,8 @@ int cmd_rd(uint8_t argc, char **argv)
 	int i, j;
 
 	if (argc < 2) {
-		shell_printf("Usage: rd <addr hex> [size dec, default 1]\r\n");
-		shell_printf("Example: rd 0x58b053f79c50 16\r\n");
+		shell_printf("Usage: mdw <addr hex> [size dec, default 1]\r\n");
+		shell_printf("Example: mdw 0x58b053f79c50 16\r\n");
 		return -1;
 	}
 
@@ -63,7 +65,7 @@ int cmd_rd(uint8_t argc, char **argv)
 
 	if (argc > 2) {
 		if (sscanf(argv[2], "%d", &size) != 1) {
-			printf("Invalid size format\n");
+			shell_printf("Invalid size format\n");
 			return -1;
 		}
 	}
@@ -112,7 +114,7 @@ int cmd_wr(uint8_t argc, char **argv)
 	int size = 4;
 
 	if (argc < 3) {
-		shell_printf("Usage: wr <addr hex> <value hex> [b|w|l]\n");
+		shell_printf("Usage: mww <addr hex> <value hex> [b|w|l]\n");
 		shell_printf("  b: byte (1 byte)\n");
 		shell_printf("  w: word (2 bytes)\n");
 		shell_printf("  l: long (4 bytes, default)\n");
@@ -223,16 +225,28 @@ int cmd_time(uint8_t argc, char **argv)
 }
 #endif
 
+int cmd_show_voltages(uint8_t argc, char **argv)
+{
+	show_voltages();
+	return 0;
+}
+
+int cmd_show_voltages_continous(uint8_t argc, char **argv)
+{
+	show_voltages_continous();
+	return 0;
+}
+
 struct cmd cmd_table[] = {
 	{ .name = "help", .func = cmd_help, .desc = "show this help" },
 	{ .name = "clear", .func = cmd_clear, .desc = "clear screen" },
 
 #ifdef NR_SHELL_CMD_RD
-	{ .name = "rd", .func = cmd_rd, .desc = "read memory" },
+	{ .name = "mdw", .func = cmd_rd, .desc = "read memory" },
 #endif
 
 #ifdef NR_SHELL_CMD_WR
-	{ .name = "wr", .func = cmd_wr, .desc = "write memory" },
+	{ .name = "mww", .func = cmd_wr, .desc = "write memory" },
 #endif
 
 #ifdef NR_SHELL_CMD_HEX2DEC
@@ -242,6 +256,8 @@ struct cmd cmd_table[] = {
 #ifdef NR_SHELL_CMD_TIME
 	{ .name = "time", .func = cmd_time, .desc = "measure the cmd's execution time" },
 #endif
+	{ .name = "showv", .func = cmd_show_voltages, .desc = "show voltages" },
+	{ .name = "showvc", .func = cmd_show_voltages_continous, .desc = "show voltages continously" },
 };
 
 const uint16_t cmd_table_size = sizeof(cmd_table) / sizeof(cmd_table[0]);
