@@ -44,6 +44,8 @@
 #define DLOG(...) shell_printf(__VA_ARGS__); shell_printf(NEWLINE)
 #endif
 
+
+#define ETX 0x03
 #define BS 0x08
 #define HT 0x09
 #define LF 0x0A
@@ -60,7 +62,7 @@ typedef int (*key_func_t)(struct nr_micro_shell *sh, uint8_t c);
 
 enum { ESnormal, ESesc, ESsquare, ESwave };
 
-enum { PRINTABLE_KEY, ENTER, TAB, UP, DOWN, LEFT, RIGHT, BACKSPACE, DELETE, UNKNOWN, MAX_KEY_ID } typedef keycode_t;
+enum { PRINTABLE_KEY, ENTER, TAB, UP, DOWN, LEFT, RIGHT, BACKSPACE, DELETE, CTRL_C, UNKNOWN, MAX_KEY_ID } typedef keycode_t;
 
 void shell_printf(const char *fmt, ...)
 {
@@ -543,6 +545,13 @@ static int delete_key_func(struct nr_micro_shell *sh, uint8_t c)
 	return 0;
 }
 
+static int ctrl_c_key_func(struct nr_micro_shell *sh, uint8_t c)
+{
+	shell_printf("^c\r\n");
+	print_prompt(sh);
+	return 0;
+}
+
 static int unknown_key_func(struct nr_micro_shell *sh, uint8_t c)
 {
 	return 0;
@@ -551,7 +560,7 @@ static int unknown_key_func(struct nr_micro_shell *sh, uint8_t c)
 static key_func_t key_funcs[MAX_KEY_ID] = {
 	normal_key_func, enter_key_func,  tab_key_func,	  up_key_func,
 	down_key_func,	 left_key_func,	  right_key_func, backspace_key_func,
-	delete_key_func, unknown_key_func};
+	delete_key_func, ctrl_c_key_func, unknown_key_func};
 
 static int run_key_func(keycode_t x, struct nr_micro_shell *sh, char c)
 {
@@ -581,6 +590,7 @@ static keycode_t get_keycode(struct nr_micro_shell *sh, uint8_t c)
 		if (is_printable_ch(c))
 			return PRINTABLE_KEY;
 		switch (c) {
+			case ETX: return CTRL_C;
 			case BS: return BACKSPACE;
 			case LF:
 			case CR: return ENTER;
