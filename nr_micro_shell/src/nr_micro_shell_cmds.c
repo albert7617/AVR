@@ -237,6 +237,37 @@ int cmd_show_voltages_continous(uint8_t argc, char **argv)
 	return 0;
 }
 
+int cmd_i2c_test(uint8_t argc, char **argv)
+{
+	extern void i2c_test(void);
+	i2c_test();
+	return 0;
+}
+
+int cmd_set_voltage(uint8_t argc, char **argv)
+{
+	extern void set_voltage(int adc_idx, int voltage);
+	int adc_idx, voltage;
+
+	if (argc != 3) {
+		shell_printf("Usage: setv <adc_idx 0-9> <voltage mV>\r\n");
+		return -1;
+	}
+
+	if (sscanf(argv[1], "%d", &adc_idx) != 1) {
+		shell_printf("Invalid adc_idx format\n");
+		return -1;
+	}
+
+	if (sscanf(argv[2], "%d", &voltage) != 1) {
+		shell_printf("Invalid voltage format\n");
+		return -1;
+	}
+
+	set_voltage(adc_idx, voltage);
+	return 0;
+}
+
 struct cmd cmd_table[] = {
 	{ .name = "help", .func = cmd_help, .desc = "show this help" },
 	{ .name = "clear", .func = cmd_clear, .desc = "clear screen" },
@@ -258,6 +289,8 @@ struct cmd cmd_table[] = {
 #endif
 	{ .name = "showv", .func = cmd_show_voltages, .desc = "show voltages" },
 	{ .name = "showvc", .func = cmd_show_voltages_continous, .desc = "show voltages continously" },
+	{ .name = "i2c", .func = cmd_i2c_test, .desc = "i2c test" },
+	{ .name = "setv", .func = cmd_set_voltage, .desc = "set voltage" },
 };
 
 const uint16_t cmd_table_size = sizeof(cmd_table) / sizeof(cmd_table[0]);
